@@ -26,3 +26,8 @@ h1 { overflow-wrap: anywhere; }
 .shelf-options legend { padding: 0 .3rem; font-weight: 700; }
 .shelf-rate { display: block; margin-top: .75rem; font-weight: 600; }
 .shelf-result { padding: 1rem; background: var(--pale); border-radius: .4rem; }
+
+.use-limit{background:#edf3f2;border-radius:10px;padding:14px 16px;margin:14px 0;display:grid;grid-template-columns:1fr 1fr 2fr;gap:12px;align-items:center}
+.use-limit p{margin:0}.use-limit input{margin:0}
+.result .use-rate{font-weight:700;color:#124d41;margin:.2rem 0 .4rem}
+@media(max-width:720px){.use-limit{grid-template-columns:1fr;gap:6px}}

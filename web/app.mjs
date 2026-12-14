@@ -1,4 +1,4 @@
-import {UNITS,sample,newOption,validateState,calculate,validateGoal,money,formatDecimal,amountIn,compare} from './model.mjs';
+import {UNITS,sample,newOption,validateState,calculate,validateGoal,money,formatDecimal,amountIn,compare,breakEven} from './model.mjs';
 const $=id=>document.getElementById(id),KEY='coolcode:basketmath:comparison';
 function startingComparison() {
   const state = sample();
@@ -16,7 +16,7 @@ const units=()=>Object.entries(UNITS).map(([value,u])=>[value,u.label]);
 function options(select,list,value){for(const [v,label] of list){const o=el('option',label);o.value=v;select.append(o);}select.value=value;}
 options($('need-unit'),units(),state.goal.unit);
 function changed(){ $('sample-notice').hidden=true; renderResults(); }
-for(const [id,key] of [['need-quantity','quantity'],['need-unit','unit'],['tax','tax'],['tax-basis','taxBasis']]){
+for(const [id,key] of [['need-quantity','quantity'],['need-unit','unit'],['use-limit','useLimit'],['tax','tax'],['tax-basis','taxBasis']]){
   $(id).addEventListener('input',()=>{state.goal[key]=$(id).value;changed();});
 }
 for(const [id,key] of [['extra','allowExtra'],['take-free','takeFree']])$(id).addEventListener('change',()=>{state.goal[key]=$(id).checked;changed();});
@@ -61,22 +61,38 @@ function renderOptions(){
 function quantityText(base,unit){return formatDecimal(amountIn(base,unit),6)+' '+UNITS[unit].label;}
 function renderResults(){
   const container=$('results');container.replaceChildren();$('goal-error').textContent='';
-  let goalError='';try{validateGoal(state.goal);}catch(e){goalError=e.message;$('goal-error').textContent=goalError;}
+  $('limit-unit').textContent='· Max ('+(UNITS[state.goal.unit]?.label ?? 'choose unit')+')';
+  let goalError='',limit=null;try{limit=validateGoal(state.goal).limit;}catch(e){goalError=e.message;$('goal-error').textContent=goalError;}
   const results=state.options.map((row,i)=>{const warn=$('option-error-'+i);warn.textContent='';if(goalError)return null;try{return {row,index:i,value:calculate(row,state.goal)};}catch(e){warn.textContent=e.message;return null;}}).filter(Boolean);
   $('result-count').textContent=results.length+' of '+state.options.length+' options ready';
   if(!results.length){container.append(el('p',goalError?'Correct the target settings above to calculate.':'Enter a price, size and matching unit for at least one option.','empty'));return;}
   const cheapest=results.reduce((a,b)=>a.value.total<=b.value.total?a:b).value.total;
   const lowestRate=results.reduce((a,b)=>compare(a.value.unitCost,b.value.unitCost)<=0?a:b).value.unitCost;
+  const values=results.map(r=>r.value);
+  const bestUsed=values.reduce((a,b)=>compare(a.usableCost,b.usableCost)<=0?a:b).usableCost;
   const grid=el('div',undefined,'results-grid');
   for(const {row,index,value:v} of results){
     const winner=v.total===cheapest,card=el('article',undefined,'result'+(winner?' winner':''));card.dataset.result=String(index);
     card.append(el('h3',row.name.trim()||'Option '+(index+1)));
-    const badges=el('div',undefined,'badges');if(results.length>1&&winner)badges.append(el('span','Lowest checkout','badge'));if(results.length>1&&compare(v.unitCost,lowestRate)===0)badges.append(el('span','Lowest unit price','badge'));card.append(badges);
+    const badges=el('div',undefined,'badges');if(results.length>1&&winner)badges.append(el('span','Lowest checkout','badge'));if(results.length>1&&compare(v.unitCost,lowestRate)===0)badges.append(el('span',limit?'Lowest per unit bought':'Lowest unit price','badge'));
+    if(limit&&results.length>1&&compare(v.usableCost,bestUsed)===0)badges.append(el('span','Lowest per unit used','badge'));
+    card.append(badges);
     const total=el('div',money(v.total),'total');total.append(el('small','checkout estimate'));card.append(total);
+    if(limit) {
+      card.append(el('p','$'+formatDecimal(v.usableCost,4,2)+' / '+v.benchmarkLabel+' used','use-rate'));
+      card.append(el('p','Regular shelf price · $'+formatDecimal(v.shelfCost,4,2)+' / '+v.benchmarkLabel,'hint'));
+    }
     card.append(el('p','$'+formatDecimal(v.unitCost,4,2)+' / '+v.benchmarkLabel+' purchased','rate'));
     const dl=el('dl',undefined,'breakdown');
     const rows=[['Retail packs to take',v.count.toString()],['Quantity purchased',quantityText(v.purchased,state.goal.unit)],['Extra beyond your need',quantityText(v.extra,state.goal.unit)],['Promotion subtotal',money(v.subtotal)],['Coupon savings',money(v.discount)],['Estimated tax',money(v.tax)]];
+    if(limit) rows.splice(3,0,['Amount you can use',quantityText(v.usable,state.goal.unit)],['Unused',quantityText(v.unused,state.goal.unit)]);
     for(const [label,value] of rows)dl.append(el('dt',label),el('dd',value));card.append(dl);
+    if(limit&&!winner){
+      const match=breakEven(v,values);
+      card.append(el('p',match
+        ? 'Break-even · Use at least '+formatDecimal(match,6)+' '+UNITS[v.quantityUnit].label+' to match or beat the unit value of every lower checkout.'
+        : 'Even using the full purchase cannot match the unit value of a cheaper option.','result-note'));
+    }
     if(v.extraToSave>0n)card.append(el('p','Includes '+v.extraToSave+' extra retail pack'+(v.extraToSave===1n?'':'s')+' because the qualifying offer lowers your checkout total.','result-note'));
     if(v.freeIncluded>0n)card.append(el('p','Includes '+v.freeIncluded+' additional free pack'+(v.freeIncluded===1n?'':'s')+' at the same total. Remember to take them.','result-note'));
     if(v.samePriceExtra>0n)card.append(el('p',v.samePriceExtra+' more free pack'+(v.samePriceExtra===1n?' is':'s are')+' available at the same total. Turn on “Include additional free BOGO packs” to count them in quantity and unit price.','result-note'));
@@ -85,7 +101,7 @@ function renderResults(){
   }container.append(grid);
 }
 function render(){
-  for(const [id,key] of [['need-quantity','quantity'],['need-unit','unit'],['tax','tax'],['tax-basis','taxBasis']])$(id).value=state.goal[key];
+  for(const [id,key] of [['need-quantity','quantity'],['need-unit','unit'],['use-limit','useLimit'],['tax','tax'],['tax-basis','taxBasis']])$(id).value=state.goal[key]??'';
   $('extra').checked=state.goal.allowExtra;$('take-free').checked=state.goal.takeFree;renderOptions();renderResults();
 }
 function status(message){$('storage-status').textContent=message;}

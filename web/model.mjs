@@ -49,10 +49,13 @@ export function shelfUnitPrice(price, size, unit) {
 export function amountIn(base,unit){return div(base,UNITS[unit].factor);}
 export function validateGoal(goal) {
   const required=quantity(goal.quantity,goal.unit,'Amount needed');
+  const limit=String(goal.useLimit ?? '').trim()
+    ? quantity(goal.useLimit,goal.unit,'Amount you can use') : null;
+  if(limit && compare(limit,required)<0)throw Error('Use an amount at least as large as your shopping target, or lower the target.');
   const rate=decimal(goal.tax,'Estimated tax rate',3);
   if(compare(rate,rational(100n))>0)throw Error('Tax rate must be between 0 and 100%.');
   if(!['after','before'].includes(goal.taxBasis))throw Error('Choose a tax basis.');
-  return {required,rate,unit:goal.unit,kind:UNITS[goal.unit].kind,taxBasis:goal.taxBasis,allowExtra:goal.allowExtra===true,takeFree:goal.takeFree===true};
+  return {required,limit,rate,unit:goal.unit,kind:UNITS[goal.unit].kind,taxBasis:goal.taxBasis,allowExtra:goal.allowExtra===true,takeFree:goal.takeFree===true};
 }
 function dealConfig(option) {
   const price=cents(option.price),coupon=option.couponScope==='none'?0n:cents(option.coupon,'Coupon amount');
@@ -105,8 +108,30 @@ export function calculate(option,settings) {
   const purchased=mul(pack,rational(count)),extra=add(purchased,rational(-goal.required.n,goal.required.d));
   const benchmark=goal.kind==='count'?1n:100n;
   const unitCost=div(mul(rational(result.total,100n),rational(benchmark)),purchased);
-  return {...result,count,minimum,pack,inner,purchased,extra,unitCost,samePriceExtra,freeIncluded,extraToSave:count-minimum-freeIncluded,
+  const usable=goal.limit && compare(goal.limit,purchased)<0 ? goal.limit : purchased;
+  const unused=add(purchased,rational(-usable.n,usable.d));
+  const usableCost=div(rational(result.total*benchmark,100n),usable);
+  const shelfCost=div(rational(cfg.price*benchmark,100n),pack);
+  return {...result,count,minimum,pack,inner,purchased,extra,unitCost,usable,unused,usableCost,shelfCost,samePriceExtra,freeIncluded,extraToSave:count-minimum-freeIncluded,
     benchmarkLabel:goal.kind==='mass'?'100 g':goal.kind==='volume'?'100 mL':'item',quantityUnit:goal.unit};
+}
+// With the same use limit x for every alternative, a higher checkout C
+// cannot match a lower one D until x >= C * (quantity bought for D) / D.
+// The highest such requirement covers every strictly cheaper checkout.
+// Return the first usable quantity at input precision, or null if impossible.
+export function breakEven(result, others) {
+  const unit=result.quantityUnit;
+  let threshold=null;
+  for (const other of others) {
+    if (other.total>=result.total) continue;
+    if (other.total===0n) return null;
+    const needed=mul(other.purchased,rational(result.total,other.total));
+    if (compare(needed,result.purchased)>0) return null;
+    if (!threshold || compare(needed,threshold)>0) threshold=needed;
+  }
+  if (!threshold) return null;
+  const scale=unit==='each'?1n:1000000n;
+  return rational(ceil(mul(amountIn(threshold,unit),rational(scale))),scale);
 }
 export function newOption(index=1) {
   return {id:crypto.randomUUID(),name:'Option '+index,price:'',quantity:'',unit:'g',inner:'1',deal:'regular',dealCount:'2',dealPrice:'',buy:'1',free:'1',couponScope:'none',coupon:'0'};
@@ -121,6 +146,10 @@ export function validateState(value) {
   if(!value||value.version!==1||!value.goal||!Array.isArray(value.options)||value.options.length<1||value.options.length>100)throw Error('Choose a Basket Math v1 file with 1–100 options.');
   const fields=['name','price','quantity','unit','inner','deal','dealCount','dealPrice','buy','free','couponScope','coupon'];
   const goal={};for(const key of ['quantity','unit','tax','taxBasis']){if(typeof value.goal[key]!=='string'||value.goal[key].length>40)throw Error('Invalid saved comparison settings.');goal[key]=value.goal[key];}
+  if(value.goal.useLimit!==undefined){
+    if(typeof value.goal.useLimit!=='string'||value.goal.useLimit.length>40)throw Error('Invalid saved use limit.');
+    goal.useLimit=value.goal.useLimit;
+  }
   for(const key of ['allowExtra','takeFree']){if(typeof value.goal[key]!=='boolean')throw Error('Invalid extra-pack setting.');goal[key]=value.goal[key];}
   const options=value.options.map((row,i)=>{const result={id:'import-'+i};for(const key of fields){if(typeof row[key]!=='string'||row[key].length>(key==='name'?160:40))throw Error('Invalid saved option field.');result[key]=row[key];}return result;});
   return {version:1,goal,options};

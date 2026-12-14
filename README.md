@@ -3,7 +3,7 @@
 A private browser calculator for comparing grocery pack sizes and promotions for the amount you need. [Open Basket Math](https://coolcode.ca/basketmath/).
 
 <!-- coolcode:guide -->
-For a quick shelf comparison, enter two or three prices and sizes to find the cost per 100 g, litre or sheet. Use the grocery deal planner when a promotion or required quantity affects the checkout total. Basket Math calculates whole packs, checkout cost, unit price and extra quantity, including complete-bundle offers, qualifying per-pack prices and buy-X-get-Y-free deals. Lowest unit price can require a larger purchase. Enter coupon and tax assumptions explicitly; save or export only when you choose. The starting prices are invented examples, not live store prices.
+For a quick shelf comparison, enter two or three prices and sizes to find the cost per 100 g, litre or sheet. Use the grocery deal planner when a promotion or required quantity affects the checkout total. Basket Math calculates whole packs, checkout cost, unit price and extra quantity, including complete-bundle offers, qualifying per-pack prices and buy-X-get-Y-free deals. Set “Will I finish it?” to compare the cost of what you can use. With a 500 g target, $6 for a twin pack ties $4 for 500 g on unit value once you use 750 g. Enter coupon and tax assumptions explicitly; save or export only when you choose. The starting prices are invented examples, not live store prices.
 You can also transcribe actual receipts into a private dated price/package ledger, compare compatible unit prices over time, and export/import the same history in Basket Math or Label Compare. History is saved only on request. Compare laundry detergents by the dose per wash, or pet food by the grams you already feed per day. Each comparison shows cost per use, the whole-package checkout total and what remains.
 <!-- /coolcode:guide -->
 
@@ -15,7 +15,8 @@ You can also transcribe actual receipts into a private dated price/package ledge
 2. Add any number of alternatives (up to 100 per comparison), with their regular retail-pack price. For a six-pack of 355 mL cans, enter **6 inner units**, **355 content**, **mL**. The entered price is for the entire six-pack.
 3. Select a promotion and enter its terms, if any. Add an eligible coupon if it can be combined with that offer.
 4. Compare checkout cost, unit price and extra quantity. The same comparison can have different winners for lowest cash outlay and lowest unit price.
-5. Save locally or export a JSON file to return to the comparison. Saving is explicit, not automatic. Importing a file does not overwrite the saved browser copy until you select Save.
+5. Optionally enter a use limit in the target unit. It must cover at least the target. The usable rate divides the actual checkout by the lesser of the limit and the purchased quantity. Break-even uses the highest of the thresholds against lower checkouts, each calculated as this total times their purchased quantity divided by their total. A free alternative cannot be matched by a paid one. Leave the limit blank for full-purchase rates.
+6. Save locally or export a JSON file to return to the comparison. Saving is explicit, not automatic. Importing a file does not overwrite the saved browser copy until you select Save.
 
 The initial example is a fictional 500 g bag at $3.49 versus a 750 g bag at $4.49, with a two-for-$8 offer. For a 1 kg target, the smaller bags cost less at checkout; the larger bags cost less per 100 g but require buying 1.5 kg. Replace every example price with your own.
 

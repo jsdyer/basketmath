@@ -100,3 +100,32 @@ test('shelf prices use exact rates per 100 g, litre or individual sheet', () => 
   assert.throws(() => shelfUnitPrice('3.00','0','L'), /greater than zero/);
   assert.throws(() => shelfUnitPrice('3.00','1.5','each'), /whole number/);
 });
+
+import {breakEven} from '../web/model.mjs';
+test('limit changes effective unit value without changing the target or buying extra',()=>{
+ const g=goal({quantity:'500',unit:'g',useLimit:'600'});
+ const one=calculate(option({price:'4'}),g);
+ const twin=option({inner:'2',price:'7',couponScope:'order',coupon:'1'});
+ const two=calculate(twin,g);
+ assert.equal(two.total,600n);
+ assert.deepEqual(two.unused,rational(400n));
+ assert.deepEqual(two.shelfCost,decimal('0.70'));
+ assert.deepEqual(two.unitCost,decimal('0.60'));
+ assert.deepEqual(two.usableCost,rational(1n));
+ assert.equal(compare(one.usableCost,two.usableCost),-1);
+ assert.deepEqual(breakEven(two,[one,two]),rational(750n));
+ assert.deepEqual(calculate(twin,{...g,useLimit:'750'}).usableCost,one.usableCost);
+ assert.deepEqual(calculate(twin,{...g,useLimit:''}).usableCost,two.unitCost);
+ assert.throws(()=>calculate(twin,{...g,useLimit:'499'}),/at least/);
+ assert.equal(breakEven(two,[one,calculate(option({price:'0'}),g)]),null);
+ const s=sample();s.goal=g;assert.deepEqual(validateState(s).goal,g);
+});
+test('break-even handles cheaper intermediate packs, indivisible items and free packs',()=>{
+ const g=goal({unit:'each',useLimit:'3'});
+ const pick=(price,quantity,extras={})=>calculate(option({quantity,price,unit:'each',...extras}),g);
+ const a=pick('2','1'),b=pick('3','2'),c=pick('4','2',{deal:'bogo'});
+ assert.deepEqual(c.usable,rational(3n));assert.deepEqual(c.purchased,rational(4n));
+ assert.deepEqual(breakEven(c,[a,b,c]),rational(3n));
+ assert.equal(breakEven(pick('4','2'),[a,b]),null);
+ assert.throws(()=>calculate(option({unit:'each'}),{...g,useLimit:'3.4'}),/whole number/);
+});

@@ -97,6 +97,25 @@ def main():
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                 assert page.locator('[data-result="0"] .total').inner_text().startswith('$6.98')
                 page.screenshot(path=str(screenshots/'mobile.png'),full_page=True)
+                page.locator('#need-unit').select_option('g')
+                page.fill('#need-quantity','500')
+                first.locator('[data-field="price"]').fill('4')
+                second=page.locator('[data-option="1"]')
+                second.locator('[data-field="deal"]').select_option('regular')
+                second.locator('[data-field="price"]').fill('6')
+                second.locator('[data-field="quantity"]').fill('500')
+                second.locator('[data-field="inner"]').fill('2')
+                page.fill('#use-limit','600')
+                assert 'Lowest per unit used' in page.inner_text('[data-result="0"]')
+                assert '750 g' in page.inner_text('[data-result="1"]')
+                assert '$1.00 / 100 g used' in page.inner_text('[data-result="1"]')
+                page.fill('#use-limit','750')
+                assert page.get_by_text('Lowest per unit used',exact=True).count()==2
+                assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                page.fill('#use-limit','400')
+                assert page.locator('[data-result]').count()==0
+                page.click('#sample')
+                assert page.input_value('#use-limit')==''
                 assert not errors, errors
                 assert all(url.startswith(f'http://127.0.0.1:{server.server_port}/') or url.startswith('blob:') for url in requests), requests
                 # Exercise the direct search landing page in a fresh browser context.
