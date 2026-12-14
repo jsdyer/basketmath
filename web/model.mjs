@@ -154,3 +154,12 @@ export function validateState(value) {
   const options=value.options.map((row,i)=>{const result={id:'import-'+i};for(const key of fields){if(typeof row[key]!=='string'||row[key].length>(key==='name'?160:40))throw Error('Invalid saved option field.');result[key]=row[key];}return result;});
   return {version:1,goal,options};
 }
+
+// A RecipeMath link contains a single positive mass and no food or recipe details.
+export function recipeTarget(fragment) {
+  const match = /^#recipe=(\d{1,10}(?:\.\d{1,6})?)&unit=(g|kg|oz|lb)$/.exec(fragment);
+  if (!match) throw Error('Invalid recipe weight.');
+  const [, amount, unit] = match;
+  quantity(amount, unit, 'Recipe weight');
+  return {quantity: amount, unit};
+}

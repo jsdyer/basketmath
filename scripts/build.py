@@ -92,6 +92,8 @@ def build(root=ROOT):
                 guide = case["guide"]
                 case_links += '<a href="' + escape(guide["url"], quote=True) + '">' + escape(guide["title"]) + '</a>'
             inputs = json.dumps(case["inputs"], ensure_ascii=False).replace("<", "\\u003c")
+            if case_file == "use-case.json":
+                recipe_examples = '<script type="application/json" id="recipe-examples">' + inputs + '</script>'
             case_links += '</p><script type="application/json" id="case-inputs">' + inputs + '</script>'
             case_page = re.sub(r'<p class="task-links" data-task-links>.*?</p>', lambda _: case_links, case_page, count=1)
             (stage / filename).write_text(add_search_metadata(case_page, case_tool), encoding="utf-8")
@@ -103,6 +105,8 @@ def build(root=ROOT):
                       "description": "Compare up to three grocery or household packages by price per 100 g, litre or sheet.",
                       "url": tool["url"] + shelf.name}
         shelf.write_text(add_search_metadata(shelf_page, shelf_tool), encoding="utf-8")
+        # Reuse the published deal example, keeping its standalone page unchanged.
+        page = page.replace("</body>", recipe_examples + "</body>", 1)
         page = add_search_metadata(page, tool)
         index.write_text(page, encoding="utf-8")
         (stage / ".nojekyll").touch()

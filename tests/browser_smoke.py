@@ -121,6 +121,17 @@ def main():
                 # Exercise the direct search landing page in a fresh browser context.
                 case_page = browser.new_page(viewport={'width': 390, 'height': 844})
                 case_page.route('https://**/*', lambda route: route.abort())
+                recipe_url = f'http://127.0.0.1:{server.server_port}/basketmath/'
+                case_page.goto(recipe_url + '#recipe=1200&unit=g')
+                expect(case_page.locator('#sample-notice')).to_contain_text('From RecipeMath')
+                expect(case_page.locator('#need-quantity')).to_have_value('1200')
+                expect(case_page.locator('#need-unit')).to_have_value('g')
+                expect(case_page.locator('[data-result="0"] .total')).to_contain_text('$11.70')
+                expect(case_page.locator('[data-result="1"] .total')).to_contain_text('$6.00')
+                assert case_page.url == recipe_url
+                assert case_page.evaluate('localStorage.length') == 0
+                case_page.reload()
+                expect(case_page.locator('#need-quantity')).to_have_value('1')
                 case_page.goto(f'http://127.0.0.1:{server.server_port}/basketmath/buy-two-get-one-free.html')
                 case_page.wait_for_function("() => {const q=s=>document.querySelector(s);return q('#need-quantity').value==='1.2' && q('[data-result=\"1\"] .total').textContent.includes('6.00');}")
                 assert case_page.locator('link[rel="canonical"]').get_attribute('href') == 'https://coolcode.ca/basketmath/buy-two-get-one-free.html'

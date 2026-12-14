@@ -1,9 +1,8 @@
 import {atlasComparison, transferKey} from './priceatlas.mjs';
-import {UNITS,sample,newOption,validateState,calculate,validateGoal,money,formatDecimal,amountIn,compare,breakEven} from './model.mjs';
+import {recipeTarget,UNITS,sample,newOption,validateState,calculate,validateGoal,money,formatDecimal,amountIn,compare,breakEven} from './model.mjs';
 const $=id=>document.getElementById(id),KEY='coolcode:basketmath:comparison';
-function startingComparison() {
+function startingComparison(preset = $('case-inputs')) {
   const state = sample();
-  const preset = document.getElementById('case-inputs');
   if (preset) {
     const inputs = JSON.parse(preset.textContent);
     Object.assign(state.goal, inputs.goal);
@@ -13,6 +12,21 @@ function startingComparison() {
 }
 let state = startingComparison();
 const exampleText = $('sample-notice').textContent;
+if (location.hash.startsWith('#recipe=') && $('recipe-examples')) {
+  const fragment = location.hash;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    const target = recipeTarget(fragment);
+    state = startingComparison($('recipe-examples'));
+    Object.assign(state.goal, target);
+    state.options.forEach((option, i) => { option.name = 'Example pack ' + (i + 1); });
+    $('sample-notice').textContent = 'From RecipeMath · You need ' + target.quantity + ' ' + target.unit +
+      ' of one ingredient. These packs and prices are examples. Enter the sizes, prices and promotions from your shop.';
+    $('sample-notice').scrollIntoView({block:'start'});
+  } catch {
+    $('sample-notice').textContent = 'Could not read this recipe weight. Enter the amount below. ' + exampleText;
+  }
+}
 if (location.hash === '#priceatlas' && !$('case-inputs')) {
   history.replaceState(null, '', location.pathname + location.search);
   try {
