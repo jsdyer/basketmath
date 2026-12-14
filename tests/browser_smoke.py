@@ -191,6 +191,21 @@ def main():
                 expect(shelf.locator('#verdict')).to_have_text('Package B has the lowest unit price.')
                 assert shelf.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 assert shelf.evaluate('localStorage.length') == 0
+                for width in [390, 1280]:
+                    tab = browser.new_page(viewport={'width':width,'height':840})
+                    tab.goto(f'http://127.0.0.1:{server.server_port}/basketmath/unit-price.html')
+                    tab.evaluate('''sessionStorage.setItem("coolcode:basketmath:priceatlas:v1", JSON.stringify({
+                      version:1,created:Date.now(),product:"Block cheese",area:"British Columbia",month:"2026-10",
+                      base:{price:"7.41",quantity:"500",unit:"g"},offer:{price:"6.49",quantity:"400",unit:"g"}
+                    }))''')
+                    tab.goto(f'http://127.0.0.1:{server.server_port}/basketmath/#priceatlas')
+                    expect(tab.locator('#sample-notice')).to_contain_text('British Columbia average · 2026-10')
+                    expect(tab.locator('[data-result="1"] .total')).to_contain_text('$12.98')
+                    assert tab.evaluate('sessionStorage.length + localStorage.length') == 0
+                    assert tab.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    tab.reload()
+                    expect(tab.locator('#sample-notice')).to_contain_text('invented')
+                    tab.close()
                 browser.close()
             print('Browser checks passed: exact totals, promotions, stale-result removal, safe labels, private save/import/export, extra options and mobile layout')
         finally: server.shutdown()
