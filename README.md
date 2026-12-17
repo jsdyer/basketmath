@@ -8,6 +8,7 @@ You can also transcribe actual receipts into a private dated price/package ledge
 Bring a dated package average from Price Atlas, optionally with your own offer. At $6.49 for 400 g, reaching 500 g takes two packs and costs $12.98 before any deal. Choose a bundle in option 2 to check its effect.
 
 From the RecipeMath shopping list, confirm that a pack has the same edible weight basis. For 1,200 g the example compares three 500 g packs at $3.90 each ($11.70 with 300 g left) with three 400 g packs on a buy-two-get-one-free deal ($6 with none left). Replace both example offers with your own.
+Compare the earliest and latest matching receipts in Price Atlas to separate a price change from a package change.
 <!-- /coolcode:guide -->
 
 From a Price Atlas shelf guide or flyer comparison, use either transfer button. Only the send-offer button includes personal inputs. Basket Math reads the one-use tab entry `coolcode:basketmath:priceatlas:v1` on arrival at `/basketmath/#priceatlas`, removes it and checks the schema, two-minute age limit, units and arithmetic in `web/priceatlas.mjs`. No comparison values enter the address. The monthly benchmark sets the starting target and first option. The second option is blank unless you included an offer. Reload to return to examples. Saved comparisons and receipt history remain separate. Keep changes to this format in sync with Price Atlas’s `web/flyer.mjs`.
@@ -99,3 +100,9 @@ History is retained only on explicit Save, using `coolcode:basketmath:receipt-hi
 [Is Buy Two, Get One Free the Better Grocery Deal?](https://coolcode.ca/basketmath/buy-two-get-one-free.html) opens this scenario in the same tool. Compare a 500 g pack for $3.90 with a 400 g pack for $3 on a buy-two-get-one-free offer. The example calls for 1.2 kg. Check both the amount paid at checkout and the amount left over, then change the prices on the shelf.
 
 The [egg carton calculator](https://coolcode.ca/basketmath/compare-egg-carton-prices.html) compares 12- and 18-packs at illustrative shelf prices. Change the number of eggs needed to see the checkout cost and spare eggs for each size. The [worked guide](https://coolcode.ca/field-notes/comparing-egg-carton-prices/) includes a published Canadian price and a break-even calculation.
+
+### Keeping purchases separate
+
+The saved list uses the explicit key `coolcode:basketmath:receipt-history:v1`. Early releases shared `coolcode:undefined:receipt-history:v1` across two tools. No older purchases are loaded on startup or by Save, Load or Delete. Choose Recover older receipts to read that separate shared list into this session. Save only after reviewing entries. Neither recovery nor deletion of a per-tool list alters the shared copy. If another list already replaced it, an older export may still be available on your device.
+
+Confirm variants with mismatched barcodes before comparing them. The optional [Price Atlas comparison](https://coolcode.ca/priceatlas/shrinkflation/) uses a one-time tab handoff of two records, limited to dates, comparison group, barcode, size, unit, pack count, CAD total, tax basis and confirmation. It excludes store, evidence notes and IDs. The receiver removes the tab payload when opened and rejects transfers older than two minutes. Use Export history JSON before navigating away to keep unsaved data. No server, schedule or API change is required.
