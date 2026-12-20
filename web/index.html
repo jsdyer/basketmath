@@ -4,14 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Unit Price and Grocery Deal Calculator · CoolCode</title>
 <meta name="description" content="{{DESCRIPTION}}">
-<meta name="theme-color" content="#113e3c"><link rel="stylesheet" href="./style.css">
+<meta name="theme-color" content="#fffaec"><link rel="icon" type="image/svg+xml" href="./basket.svg">
+<link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./market.css">
 <script type="module" src="./receipt-history.mjs?v=pair2"></script>
 </head>
 <body data-tool="{{TOOL_ID}}">
 <a class="skip" href="#need-quantity">Skip to calculator</a>
 <header class="top"><div class="frame">
-  <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
+  <a class="wordmark" href="./">{{TITLE}}</a>
   <nav aria-label="Basket Math calculators">
     <a href="#goal-title" aria-current="page">Grocery deals</a>
     <a href="./unit-price.html">Unit price</a>
@@ -19,18 +20,16 @@
     <a href="./pet-food-cost-per-day.html">Pet food</a>
   </nav>
   <a class="history-link" href="#rh-title">Receipt history</a>
+  <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
 </div></header>
 <section class="mast"><div class="intro frame">
-  <div><p class="eyebrow">Groceries · Whole packs &amp; offers</p>
-    <h1>{{TITLE}}</h1>
+  <div><h1>Which grocery deal costs less?</h1>
     <p class="lead">Compare grocery deals for the amount you need, including coupons, multipacks and tax.</p>
   </div>
-  <aside class="comparison" aria-label="Estimated checkout totals">
-    <div class="chart-top"><strong>At checkout</strong><a href="#results-title">See breakdown ↓</a></div>
-    <div id="checkout-bars"></div>
-  </aside>
 </div></section>
 <main>
+<div class="counter">
+<div>
 <nav class="jump" aria-label="On this page">
   <a href="#goal-title">Target</a><a href="#options-title">Options</a>
   <a href="#results-title">Results</a><a href="#save-title">Save or load</a>
@@ -51,6 +50,12 @@
 <label class="check"><input id="take-free" type="checkbox">Include additional free BOGO packs at the same total</label>
 <p class="hint">Enter the rate you want to estimate. Product tax, coupon eligibility, deposits and store rounding can vary; this does not determine the tax legally payable.</p>
 <p id="goal-error" class="error" role="status"></p></section>
+</div>
+  <aside class="comparison" aria-label="Estimated checkout totals">
+    <div class="chart-top"><strong>At checkout</strong><a href="#results-title">See breakdown ↓</a></div>
+    <div id="checkout-bars"></div>
+  </aside>
+</div>
 <section aria-labelledby="options-title"><div class="section-head options-head"><div><p class="eyebrow">Shelf prices, made comparable</p><h2 id="options-title">Your options</h2></div><button id="add" class="primary" type="button">Add an option</button></div><div id="options" class="options-grid"></div></section>
 <section class="panel results" aria-labelledby="results-title"><div class="section-head"><div><p class="eyebrow">Enough for your target</p><h2 id="results-title">Compare the whole purchase</h2></div><span id="result-count" class="count"></span></div>
 <p class="hint">Lowest unit price can mean buying more. The checkout total includes the quantity, promotion, coupon and tax assumptions above.</p>

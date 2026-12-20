@@ -34,10 +34,11 @@ def write_household_pages(stage, tool, reporting):
         counter = reporting.get("{{VISIT_COUNTER}}", "")
         page = f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · Basket Math</title>
-<meta name="description" content="{desc}"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./market.css"></head>
+<meta name="description" content="{desc}"><link rel="icon" type="image/svg+xml" href="./basket.svg">
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./market.css"></head>
 <body data-tool="{escape(tool["id"])}"><a class="skip" href="#use-comparison">Skip to calculator</a>
 <header class="top"><div class="frame">
-  <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
+  <a class="wordmark" href="./">Basket Math</a>
   <nav aria-label="Basket Math calculators">
     <a href="./">Grocery deals</a>
     <a href="./unit-price.html">Unit price</a>
@@ -45,10 +46,10 @@ def write_household_pages(stage, tool, reporting):
     <a href="{'#use-comparison' if use == 'day' else './pet-food-cost-per-day.html'}"{' aria-current="page"' if use == 'day' else ''}>Pet food</a>
   </nav>
   <a class="history-link" href="./#rh-title">Receipt history</a>
+  <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
 </div></header>
 <section class="mast"><div class="intro frame">
-<div><p class="eyebrow"><a href="./">Basket Math</a> · Household costs</p>
-<h1>{title}</h1></div><p class="lead">{desc}</p>
+<div><h1>{title}</h1><p class="lead">{desc}</p></div>
 </div></section>
 <main class="use-page">
 <form id="use-comparison" data-use="{use}" hidden>

@@ -4,12 +4,13 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Compare Package Prices per 100 g, Litre or Sheet · Basket Math</title>
   <meta name="description" content="Compare up to three grocery or household packages by price per 100 g, litre or sheet. Enter the prices and sizes from the shelf.">
-  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./market.css">
+  <link rel="icon" type="image/svg+xml" href="./basket.svg">
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./market.css">
 </head>
 <body data-tool="basketmath">
 <a class="skip" href="#basis">Skip to calculator</a>
 <header class="top"><div class="frame">
-  <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
+  <a class="wordmark" href="./">Basket Math</a>
   <nav aria-label="Basket Math calculators">
     <a href="./">Grocery deals</a>
     <a href="#basis" aria-current="page">Unit price</a>
@@ -17,21 +18,15 @@
     <a href="./pet-food-cost-per-day.html">Pet food</a>
   </nav>
   <a class="history-link" href="./#rh-title">Receipt history</a>
+  <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
 </div></header>
 <section class="mast"><div class="intro frame">
-  <div><p class="eyebrow"><a href="./">Basket Math</a> · Unit price</p>
-    <h1>Which package costs less per unit?</h1>
+  <div><h1>Which package costs less per unit?</h1>
     <p class="lead">Enter prices and sizes for the same product. Your figures stay in this tab.</p>
   </div>
-  <aside class="comparison" aria-label="Unit price comparison">
-    <div class="chart-top"><strong id="chart-title">Example · price per 100 g</strong><a href="#guide">How it works ↓</a></div>
-    <div id="shelf-bars">
-      <div class="chart-row"><span>500 g at $3.50</span><b>$0.70</b><span class="track"><i style="width:100%"></i></span></div>
-      <div class="chart-row"><span>750 g at $4.50</span><b>$0.60</b><span class="track"><i style="width:85.714%"></i></span></div>
-    </div>
-  </aside>
 </div></section>
 <main class="use-page shelf">
+<div class="counter">
   <form id="shelf-compare" hidden>
     <div class="basis-row"><label class="use-target">Compare by
       <select id="basis">
@@ -45,6 +40,14 @@
     <div id="packages" class="shelf-options"></div>
     <p class="shelf-result" id="verdict" role="status">Enter two packages to compare.</p>
   </form>
+  <aside class="comparison" aria-label="Unit price comparison">
+    <div class="chart-top"><strong id="chart-title">Example · price per 100 g</strong><a href="#guide">How it works ↓</a></div>
+    <div id="shelf-bars">
+      <div class="chart-row"><span>500 g at $3.50</span><b>$0.70</b><span class="track"><i style="width:100%"></i></span></div>
+      <div class="chart-row"><span>750 g at $4.50</span><b>$0.60</b><span class="track"><i style="width:85.714%"></i></span></div>
+    </div>
+  </aside>
+</div>
   <template id="package-fields">
     <fieldset class="panel"><legend></legend>
       <div class="use-fields">
