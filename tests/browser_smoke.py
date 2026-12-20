@@ -33,11 +33,13 @@ def main():
                 assert page.locator('[data-result="1"] .total').inner_text().startswith('$8.00')
                 assert 'Lowest checkout' in page.locator('[data-result="0"]').inner_text()
                 assert 'Lowest unit price' in page.locator('[data-result="1"]').inner_text()
+                assert page.locator('#checkout-bars b').all_text_contents()==['$6.98','$8.00']
                 assert page.evaluate('localStorage.length') == 0
                 first=page.locator('[data-option="0"]')
                 first.locator('[data-field="price"]').fill('')
                 assert page.locator('[data-result="0"]').count()==0
                 assert '1 of 2' in page.locator('#result-count').inner_text()
+                assert page.locator('#checkout-bars b').all_text_contents()==['$8.00']
                 first.locator('[data-field="price"]').fill('3.49')
                 page.locator('#need-unit').select_option('L')
                 assert page.locator('[data-result]').count()==0
@@ -188,6 +190,14 @@ def main():
                 shelf.goto(f'http://127.0.0.1:{server.server_port}/basketmath/unit-price.html')
                 expect(shelf.get_by_role('heading',name='Which package costs less per unit?')).to_be_visible()
                 rows = shelf.locator('#packages fieldset')
+                expect(shelf.locator('#packages input[name=price]').first).to_have_value('')
+                shelf.click('#try-example')
+                expect(shelf.locator('#verdict')).to_have_text('Package B has the lowest unit price.')
+                assert shelf.locator('#shelf-bars b').all_text_contents()==['$0.70','$0.60']
+                expect(shelf.locator('#try-example')).to_be_hidden()
+                expect(rows.nth(1)).to_have_class('panel lowest')
+                shelf.locator('nav a[aria-current]').first.click()
+                expect(rows.nth(1).get_by_label('Price ($)')).to_have_value('4.50')
                 for row, price, size in [(rows.nth(0),'3.50','500'),(rows.nth(1),'4.50','750')]:
                     row.get_by_label('Price ($)').fill(price)
                     row.get_by_label('Package size').fill(size)
@@ -198,9 +208,11 @@ def main():
                     row.get_by_label('Package size').fill(size)
                     row.get_by_label('Size unit').select_option(unit)
                 expect(shelf.locator('#verdict')).to_contain_text('tie for the lowest')
+                assert shelf.locator('#packages .lowest').count()==2
                 expect(rows.nth(0).locator('output')).to_have_text('$3.00 per litre')
                 rows.nth(2).get_by_label('Price ($)').fill('2.00')
                 expect(shelf.locator('#verdict')).to_contain_text('unfinished')
+                assert shelf.locator('#packages .lowest').count()==0
                 rows.nth(2).get_by_label('Package size').fill('1')
                 rows.nth(2).get_by_label('Size unit').select_option('L')
                 expect(shelf.locator('#verdict')).to_contain_text('Package C has the lowest')

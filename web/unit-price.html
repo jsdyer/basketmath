@@ -4,23 +4,44 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Compare Package Prices per 100 g, Litre or Sheet · Basket Math</title>
   <meta name="description" content="Compare up to three grocery or household packages by price per 100 g, litre or sheet. Enter the prices and sizes from the shelf.">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./market.css">
 </head>
 <body data-tool="basketmath">
-<header><a href="./" class="brand">Basket Math</a><a href="https://coolcode.ca/">CoolCode.ca</a></header>
-<main class="use-page">
-  <h1>Which package costs less per unit?</h1>
-  <p class="lead">Enter the shelf price and total size for two or three packages of the same product.</p>
-  <p class="hint" data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>
-  <p class="hint">The prices you enter stay in this tab.</p>
+<a class="skip" href="#basis">Skip to calculator</a>
+<header class="top"><div class="frame">
+  <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
+  <nav aria-label="Basket Math calculators">
+    <a href="./">Grocery deals</a>
+    <a href="#basis" aria-current="page">Unit price</a>
+    <a href="./laundry-cost-per-load.html">Laundry</a>
+    <a href="./pet-food-cost-per-day.html">Pet food</a>
+  </nav>
+  <a class="history-link" href="./#rh-title">Receipt history</a>
+</div></header>
+<section class="mast"><div class="intro frame">
+  <div><p class="eyebrow"><a href="./">Basket Math</a> · Unit price</p>
+    <h1>Which package costs less per unit?</h1>
+    <p class="lead">Enter prices and sizes for the same product. Your figures stay in this tab.</p>
+  </div>
+  <aside class="comparison" aria-label="Unit price comparison">
+    <div class="chart-top"><strong id="chart-title">Example · price per 100 g</strong><a href="#guide">How it works ↓</a></div>
+    <div id="shelf-bars">
+      <div class="chart-row"><span>500 g at $3.50</span><b>$0.70</b><span class="track"><i style="width:100%"></i></span></div>
+      <div class="chart-row"><span>750 g at $4.50</span><b>$0.60</b><span class="track"><i style="width:85.714%"></i></span></div>
+    </div>
+  </aside>
+</div></section>
+<main class="use-page shelf">
   <form id="shelf-compare" hidden>
-    <label class="use-target">Compare by
+    <div class="basis-row"><label class="use-target">Compare by
       <select id="basis">
         <option value="mass">Weight · per 100 g</option>
         <option value="volume">Volume · per litre</option>
         <option value="sheets">Sheet count · per sheet</option>
       </select>
     </label>
+    <button id="try-example" type="button">Try example prices</button>
+    <a class="to-result" href="#verdict">See result ↓</a></div>
     <div id="packages" class="shelf-options"></div>
     <p class="shelf-result" id="verdict" role="status">Enter two packages to compare.</p>
   </form>
@@ -34,15 +55,16 @@
       <output class="shelf-rate"></output>
     </fieldset>
   </template>
-  <section>
+  <section class="guide" id="guide">
     <h2>How to read a unit price</h2>
     <p>Divide the price by the total quantity in the package. For example, at $4.50 for 750 g the cost is $0.60 per 100 g. A 500 g bag for $3.50 costs $0.70 per 100 g, so the 750 g bag saves $0.10 for every 100 g you use.</p>
     <p>For rolls or boxes, use the total sheet count. Six rolls with 80 sheets each contain 480 sheets. Compare products with similar sheet sizes and ply.</p>
     <noscript><p>Enable JavaScript to compare your own packages.</p></noscript>
   </section>
   <nav class="task-links" aria-label="Related calculators"><a href="./">Compare whole packs, coupons and multibuy offers</a><a href="./laundry-cost-per-load.html">Compare detergent per wash</a></nav>
+<p class="hint" data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>
 </main>
 <footer><nav><a href="https://coolcode.ca/">CoolCode.ca</a>{{ISSUE_LINK}}</nav></footer>
-<script type="module" src="./shelf-compare.mjs"></script>{{VISIT_COUNTER}}
+<script type="module" src="./shelf-compare.mjs?v=rates3"></script>{{VISIT_COUNTER}}
 </body>
 </html>

@@ -1,3 +1,4 @@
+import {amountBars} from './amount-bars.mjs';
 import {atlasComparison, transferKey} from './priceatlas.mjs';
 import {recipeTarget,UNITS,sample,newOption,validateState,calculate,validateGoal,money,formatDecimal,amountIn,compare,breakEven} from './model.mjs';
 const $=id=>document.getElementById(id),KEY='coolcode:basketmath:comparison';
@@ -95,6 +96,13 @@ function renderResults(){
   let goalError='',limit=null;try{limit=validateGoal(state.goal).limit;}catch(e){goalError=e.message;$('goal-error').textContent=goalError;}
   const results=state.options.map((row,i)=>{const warn=$('option-error-'+i);warn.textContent='';if(goalError)return null;try{return {row,index:i,value:calculate(row,state.goal)};}catch(e){warn.textContent=e.message;return null;}}).filter(Boolean);
   $('result-count').textContent=results.length+' of '+state.options.length+' options ready';
+  if ($('checkout-bars')) {
+    const preview = results.slice(0,3).map(({index, value, row}) => ({
+      label: row.name.trim() || 'Option '+(index+1), amount:Number(value.total), display:money(value.total)
+    }));
+    amountBars($('checkout-bars'), preview, 'Complete the target and package details to see totals here.');
+    if(results.length>preview.length)$('checkout-bars').append(el('small','First three of '+results.length+' complete options'));
+  }
   if(!results.length){container.append(el('p',goalError?'Correct the target settings above to calculate.':'Enter a price, size and matching unit for at least one option.','empty'));return;}
   const cheapest=results.reduce((a,b)=>a.value.total<=b.value.total?a:b).value.total;
   const lowestRate=results.reduce((a,b)=>compare(a.value.unitCost,b.value.unitCost)<=0?a:b).value.unitCost;

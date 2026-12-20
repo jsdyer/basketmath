@@ -17,7 +17,7 @@ def option_card(number, row, case):
     return (f'<fieldset class="panel"><legend>Option {number} · {escape(row["name"])}</legend>'
             '<div class="use-fields">'+field("price", escape(case["price_label"]))+field("size","Package size")
             +f'<label>Package unit<select name="unit">{units}</select></label>'
-            +field("dose",f'Amount used (<span data-dose-unit>{dose_unit} per {case["use"]}</span>)')
+            +field("dose",f'<span>Amount used (<span data-dose-unit>{dose_unit} per {case["use"]}</span>)</span>')
             +'</div><output aria-live="polite"></output></fieldset>')
 
 def write_household_pages(stage, tool, reporting):
@@ -34,18 +34,31 @@ def write_household_pages(stage, tool, reporting):
         counter = reporting.get("{{VISIT_COUNTER}}", "")
         page = f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · Basket Math</title>
-<meta name="description" content="{desc}"><link rel="stylesheet" href="./style.css"></head>
-<body data-tool="{escape(tool["id"])}"><header><a class="brand" href="./">Basket Math</a>
-<a href="https://coolcode.ca/">CoolCode.ca</a></header><main class="use-page">
-<h1>{title}</h1><p class="lead">{desc}</p>
-<p class="hint" data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>
+<meta name="description" content="{desc}"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./market.css"></head>
+<body data-tool="{escape(tool["id"])}"><a class="skip" href="#use-comparison">Skip to calculator</a>
+<header class="top"><div class="frame">
+  <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
+  <nav aria-label="Basket Math calculators">
+    <a href="./">Grocery deals</a>
+    <a href="./unit-price.html">Unit price</a>
+    <a href="{'#use-comparison' if use == 'load' else './laundry-cost-per-load.html'}"{' aria-current="page"' if use == 'load' else ''}>Laundry</a>
+    <a href="{'#use-comparison' if use == 'day' else './pet-food-cost-per-day.html'}"{' aria-current="page"' if use == 'day' else ''}>Pet food</a>
+  </nav>
+  <a class="history-link" href="./#rh-title">Receipt history</a>
+</div></header>
+<section class="mast"><div class="intro frame">
+<div><p class="eyebrow"><a href="./">Basket Math</a> · Household costs</p>
+<h1>{title}</h1></div><p class="lead">{desc}</p>
+</div></section>
+<main class="use-page">
 <form id="use-comparison" data-use="{use}" hidden>
 <label class="use-target">How many {use}s?<input name="target" value="{target}" inputmode="numeric" maxlength="7"></label>
 <p>{escape(case["dose_hint"])}</p><p class="hint">Edit the example prices and sizes. Your figures stay in this tab. Enter comparable prices including any taxes you want to count.</p>
 <div class="use-options">{cards}</div><button type="reset">Reset example</button></form>
 <section class="panel"><h2>Worked example with invented prices</h2><p>{escape(case["example"])}</p>
 <noscript><p>Enable JavaScript to change the example.</p></noscript></section>
-<nav aria-label="Related calculators" class="task-links"><a href="./">Compare grocery offers and multipacks</a>{related}</nav></main>
+<nav aria-label="Related calculators" class="task-links"><a href="./">Compare grocery offers and multipacks</a>{related}</nav><p class="hint" data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>
+</main>
 <footer><nav><a href="https://coolcode.ca/">CoolCode.ca</a>{issue}</nav></footer>
 <script type="module" src="./household.mjs"></script>{counter}</body></html>'''
         (stage / (case["slug"] + ".html")).write_text(add_search_metadata(page, case_tool), encoding="utf-8")
