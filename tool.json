@@ -1,7 +1,7 @@
 {
   "id": "basketmath",
   "title": "Basket Math",
-  "description": "Compare up to three packages per 100 g, litre or sheet, or check grocery deals, laundry cost per wash and pet food cost per day.",
+  "description": "Compare a whole grocery list at two stores, check if the extra trip pays off, or compare package prices, laundry cost per wash and pet food per day.",
   "category": "money",
   "tags": [
     "unit price",
@@ -14,7 +14,10 @@
     "laundry detergent",
     "pet food",
     "Price Atlas",
-    "flyer comparison"
+    "flyer comparison",
+    "shopping list",
+    "two stores",
+    "grocery savings"
   ],
   "icon": "shopping-basket",
   "url": "/basketmath/",
@@ -23,6 +26,6 @@
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "Your entered prices, pack sizes, promotion rules and tax assumptions are calculated privately in the browser. Optional private receipt history compares dated package quantities and actual prices."
+    "detail": "Your entered prices, pack sizes, promotion rules, trip costs and tax assumptions are calculated privately in the browser. Optional private receipt history compares dated package quantities and actual prices."
   }
 }

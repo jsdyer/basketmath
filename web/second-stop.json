@@ -1,0 +1,10 @@
+{
+  "stores": {"a":"Store A", "b":"Store B"},
+  "fees": {"trip":"1.25", "minutes":"10", "hourly":"0"},
+  "items": [
+    {"name":"Eggs", "unit":"each", "need":"18", "a":{"size":"12","packs":"1","price":"3.99"}, "b":{"size":"18","packs":"1","price":"5.49"}},
+    {"name":"Milk", "unit":"L", "need":"4", "a":{"size":"4","packs":"1","price":"5.99"}, "b":{"size":"2","packs":"1","price":"3.69"}},
+    {"name":"Canned beans", "unit":"each", "need":"3", "a":{"size":"1","packs":"3","price":"4.50"}, "b":{"size":"1","packs":"1","price":"1.99"}},
+    {"name":"Rice", "unit":"g", "need":"1800", "a":{"size":"900","packs":"1","price":"4.49"}, "b":{"size":"2000","packs":"1","price":"7.99"}}
+  ]
+}

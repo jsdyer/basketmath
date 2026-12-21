@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is a Second Grocery Stop Worth It? Two-Store Calculator · Basket Math</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<meta name="theme-color" content="#fffaec"><link rel="icon" href="./basket.svg">
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./market.css">
+<link rel="stylesheet" href="./second-stop.css">
+</head>
+<body data-tool="basketmath">
+<a class="skip" href="#items">Skip to your groceries</a>
+<header class="top"><div class="frame">
+  <a class="wordmark" href="./">Basket Math</a>
+  <nav aria-label="Grocery calculators">
+    <a href="./">Grocery deals</a><a href="./unit-price.html">Unit price</a>
+    <a href="./second-grocery-stop.html" aria-current="page">Two stores</a>
+  </nav>
+  <a class="history-link" href="./#rh-title">Receipt history</a>
+  <a class="brand" href="https://coolcode.ca/">CoolCode.ca</a>
+</div></header>
+<main>
+  <div class="two-hero">
+    <svg viewBox="0 0 174 138" aria-hidden="true" width="165" height="131">
+      <g fill="none" stroke="#362137" stroke-width="3" stroke-linejoin="round">
+        <g transform="rotate(-8 49 76)">
+          <rect x="18" y="4" width="27" height="86" rx="14" fill="#ffcf55"/>
+          <path d="m19 21 14-5m-14 18 14-5m-14 18 14-5"/>
+          <path fill="#73b88d" d="M57 65Q30 22 55 19Q51-5 69 9Q87 0 81 22Q98 29 70 68Z"/>
+          <path d="M61 67 68 19"/>
+          <path fill="#ffcf55" d="M8 49h76l-5 75H13Z"/>
+          <path d="M8 60h75"/>
+        </g>
+        <g transform="rotate(7 125 70)">
+          <path fill="#f15138" d="M118 67Q86 54 94 30Q99 19 113 26Q132 14 136 32Q139 52 118 67Z"/>
+          <path d="M113 26Q119 13 103 12Q100 21 113 26Z" fill="#73b88d"/>
+          <path fill="white" d="m132 69 2-39 7-10V10h13v10l6 10v39Z"/>
+          <path d="M141 20h13M134 39h26"/>
+          <path d="M86 50h80l-6 74H92Z" fill="#a9d3fa"/>
+          <path d="M86 61h79"/>
+        </g>
+      </g>
+      <g fill="#362137" font-size="37" font-weight="900" text-anchor="middle"><text x="48" y="109">A</text><text x="124" y="105">B</text></g>
+    </svg>
+    <div><p class="eyebrow">The weekly shop · Canada</p>
+    <h1>Is a second grocery stop worth it?</h1>
+    <p class="lead">Bring two flyers. See which store wins your whole list, what you’d save by splitting it and whether the extra trip pays off.</p></div>
+  </div>
+  <noscript><p class="notice">Enable JavaScript to edit the list. To compare by hand, round each item up to full deals, add each store’s totals and compare the cheaper store with a split list plus the extra trip cost.</p></noscript>
+  <div id="shop" hidden>
+    <section class="tally" aria-label="Comparison" aria-live="polite">
+      <div class="answer"><h2 id="decision"></h2><p id="threshold"></p></div>
+      <div class="totals" id="totals">
+        <div id="total-a"><span id="title-a"></span><strong id="cost-a"></strong></div>
+        <div id="total-b"><span id="title-b"></span><strong id="cost-b"></strong></div>
+        <div id="total-split"><span>Split + trip</span><strong id="cost-split"></strong></div>
+      </div>
+    </section>
+    <nav class="shop-nav" aria-label="Plan your shop">
+      <a href="#items">Edit groceries</a><a href="#trip">Extra trip</a><a href="#checklist">Shopping list</a>
+    </nav>
+    <div class="work">
+      <div class="editor">
+        <div class="section-head"><h2>Your flyers</h2><div class="buttons">
+          <button id="clear" type="button">Start blank</button><button id="reset" type="button">Load example</button>
+        </div></div>
+        <p class="hint" id="sample">Fictional deals in CAD. Replace the prices and quantities with yours.</p>
+        <div class="names">
+          <label>Store A<input id="store-a" maxlength="44" autocomplete="off" placeholder="Store A"></label>
+          <label>Store B<input id="store-b" maxlength="44" autocomplete="off" placeholder="Store B"></label>
+        </div>
+        <p class="how">Use one unit per item. For <b>3 cans for $4.50</b>, enter a pack size of 1 item, 3 packs and $4.50 total. For a single pack, keep packs at 1.</p>
+        <div id="items"></div>
+        <div class="buttons"><button id="add" type="button">+ Add item</button><a href="#checklist" class="jump-list">See shopping list</a></div>
+      </div>
+      <div class="side">
+        <section id="trip">
+          <h2>Cost of the extra stop</h2>
+          <p>Count only the extra round trip. Set all three to zero if both stores are on your way.</p>
+          <div class="costs">
+            <label>Trip ($)<input id="trip-cost" inputmode="decimal" maxlength="13" autocomplete="off"></label>
+            <label>Extra min<input id="minutes" inputmode="decimal" maxlength="13" autocomplete="off"></label>
+            <label>Time ($/h)<input id="hourly" inputmode="decimal" maxlength="13" autocomplete="off"></label>
+          </div>
+          <p id="extra" class="hint"></p><p id="fee-error" class="error" role="alert"></p>
+          <p class="hint">Leave time at $0/h to count cash only. Use <a href="../fuelwindow/gas-detour/" target="_blank" rel="noopener noreferrer">Fuel Window</a> to estimate the extra fuel cost. Copy its extra fuel amount here as a positive cost, then add parking or fares.</p>
+        </section>
+        <section id="checklist">
+          <p class="eyebrow">Basket Math · CAD</p>
+          <h2>Shopping list</h2>
+          <p id="unavailable">Complete each item and both deals to see your list.</p>
+          <div id="list-body">
+            <label class="plan-picker">Show me<select id="plan"><option value="best">Lowest total</option><option value="a">Only A</option><option value="b">Only B</option><option value="split">Split by item</option></select></label>
+            <p id="plan-note"></p>
+            <div id="stops"></div>
+            <p id="list-total"></p>
+            <div class="buttons"><button type="button" id="copy">Copy list</button><button type="button" id="print">Print list</button></div>
+            <p class="hint" id="copy-message" role="status"></p>
+            <textarea id="manual" aria-label="Copy shopping list" readonly hidden></textarea>
+          </div>
+          <p class="hint privacy">Your entries stay in this tab. Copy or print before leaving. Nothing goes into receipt history.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+  <section class="notes">
+    <h2>How to compare flyers fairly</h2>
+    <p>Look up local offers on <a href="https://flipp.com/en-ca" target="_blank" rel="noopener noreferrer">Flipp</a> or in store flyers. Check dates, locations, quantities, membership terms, taxes and deposits. Enter the full amount payable for each deal. <a href="../priceatlas/">Price Atlas</a> has monthly grocery averages for context. Neither app sends prices into this list.</p>
+    <p>Both single-store trips are assumed equally convenient. Each item goes to one store, rounded up to complete deals, with no credit for leftovers. We compare the cheapest single stop with the cheapest item-by-item list plus travel and optional time. A tie favours one stop. You can use the <a href="./">single-item calculator</a> for coupons, loose extras and complex promotions.</p>
+    <p>Price matching depends on each store’s policy. Confirm the competitor, exact product and pack size, then replace the store’s deal only if it qualifies.</p>
+  </section>
+</main>
+<footer><a href="./">Basket Math</a> · <a href="https://coolcode.ca/">CoolCode.ca</a> · {{ISSUE_LINK}}
+<p class="hint" data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p></footer>
+<template id="item-template">
+  <article class="item">
+    <div class="item-top"><h3></h3><button type="button" class="remove">Remove</button></div>
+    <div class="what">
+      <label>Item<input data-field="name" maxlength="90" autocomplete="off" placeholder="e.g. Pasta"></label>
+      <label>Need<input data-field="need" inputmode="decimal" maxlength="17" autocomplete="off"></label>
+      <label>Unit<select data-field="unit"></select></label>
+    </div>
+    <div class="deals"></div>
+    <p class="item-note"></p>
+  </article>
+</template>
+<template id="deal-template">
+  <fieldset class="deal"><legend></legend>
+    <label>Pack size<input data-field="size" inputmode="decimal" maxlength="17" autocomplete="off"></label>
+    <label>Packs<input data-field="packs" inputmode="numeric" maxlength="7" autocomplete="off"></label>
+    <label>Deal total ($)<input data-field="price" inputmode="decimal" maxlength="13" autocomplete="off"></label>
+  </fieldset>
+</template>
+<script id="example" type="application/json">{{EXAMPLE}}</script>
+<script type="module" src="./second-stop.mjs"></script>{{VISIT_COUNTER}}
+</body></html>

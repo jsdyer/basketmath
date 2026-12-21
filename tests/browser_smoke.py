@@ -1,5 +1,6 @@
 """Check real purchase calculations, private save/import and mobile UI at a project path."""
 from functools import partial
+from browser_second_stop import check_second_stop
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json
@@ -239,6 +240,7 @@ def main():
                     tab.reload()
                     expect(tab.locator('#sample-notice')).to_contain_text('invented')
                     tab.close()
+                check_second_stop(browser, f'http://127.0.0.1:{server.server_port}/basketmath/')
                 browser.close()
             print('Browser checks passed: exact totals, promotions, stale-result removal, safe labels, private save/import/export, extra options and mobile layout')
         finally: server.shutdown()

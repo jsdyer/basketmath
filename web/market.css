@@ -204,3 +204,7 @@ footer{margin-top:1.1rem;padding-block:1rem 2rem;border-top:1px solid var(--line
   .shelf-result,.basis-row{margin:.5rem 0;padding:.4rem}
   fieldset,.result,.comparison,.option-card,.guide{break-inside:avoid}
 }
+
+.whole-list{display:inline-block;margin-top:.65rem;border:1.5px solid var(--ink);border-radius:10px;background:var(--gold);font-weight:800;color:var(--ink);padding:.55rem .85rem;text-decoration:none;box-shadow:2px 2px var(--ink)}
+.whole-list:hover{text-decoration:underline}
+@media print{.whole-list{display:none}}

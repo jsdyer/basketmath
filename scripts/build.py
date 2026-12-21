@@ -97,6 +97,16 @@ def build(root=ROOT):
             case_links += '</p><script type="application/json" id="case-inputs">' + inputs + '</script>'
             case_page = re.sub(r'<p class="task-links" data-task-links>.*?</p>', lambda _: case_links, case_page, count=1)
             (stage / filename).write_text(add_search_metadata(case_page, case_tool), encoding="utf-8")
+        second = stage / "second-grocery-stop.html"
+        second_tool = {**tool, "url": tool["url"] + second.name,
+                       "title": "Is a Second Grocery Stop Worth It?",
+                       "description": "Compare a full grocery list at two stores in Canada. See whole-pack prices, savings after travel and time, and a checklist for each stop."}
+        example = json.loads((stage / "second-stop.json").read_text(encoding="utf-8"))
+        second_page = second.read_text(encoding="utf-8").replace("{{DESCRIPTION}}", escape(second_tool["description"]))
+        for placeholder, markup in reporting.items():
+            second_page = second_page.replace(placeholder, markup if on_coolcode else "")
+        second_page = second_page.replace("{{EXAMPLE}}", json.dumps(example, ensure_ascii=False).replace("<", "\\u003c"))
+        second.write_text(add_search_metadata(second_page, second_tool, category="FinanceApplication"), encoding="utf-8")
         shelf = stage / "unit-price.html"
         shelf_page = shelf.read_text(encoding="utf-8")
         for placeholder, markup in reporting.items():
